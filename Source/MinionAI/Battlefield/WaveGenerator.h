@@ -33,9 +33,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	int MinionsPerWave;
 	
-	void GenerateNewLane();
+	void GenerateNewLane() const;
 	
 private:
-	TSubclassOf<AAIController> ControllerClass;
 	TSubclassOf<APawn> PawnClass;
 };

@@ -20,6 +20,5 @@ public:
 	UPROPERTY()
 	TArray<AWaypoint*> PathWaypoints;
 	
-protected:
-	virtual void BeginPlay() override;
+	void Initialize();
 };

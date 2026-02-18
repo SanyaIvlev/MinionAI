@@ -1,4 +1,7 @@
 ﻿#include "WaveGenerator.h"
+
+#include "BattleLane.h"
+#include "MinionAI/AI/MinionAIController.h"
 #include "MinionAI/Settings/BattleFieldSettings.h"
 
 void UWaveGenerator::Initialize(FVector SpawnPoint, ABattleLane* BattleLane)
@@ -7,7 +10,6 @@ void UWaveGenerator::Initialize(FVector SpawnPoint, ABattleLane* BattleLane)
 	SpawnLocation = SpawnPoint;
 	
 	const UBattleFieldSettings* BattleFieldSettings = UBattleFieldSettings::GetConfig();
-	ControllerClass = BattleFieldSettings->MinionAIController.LoadSynchronous();
 	PawnClass = BattleFieldSettings->MinionAIPawn.LoadSynchronous();
 	
 	MinionsPerWave = BattleFieldSettings->MinionsPerWave;
@@ -36,17 +38,34 @@ void UWaveGenerator::StartGenerating()
 		);
 }
 
-void UWaveGenerator::GenerateNewLane()
+void UWaveGenerator::GenerateNewLane() const
 {
 	UWorld* World = GetWorld();
 	
-	for (int i = 0; i < MinionsPerWave; i++)
-	{
-		AAIController* MinionAIController = NewObject<AAIController>(this, ControllerClass);
-		
-		APawn* MinionAIPawn = World->SpawnActor<APawn>(PawnClass, SpawnLocation, FRotator(0,0,0));
+	FActorSpawnParameters SpawnParameters = FActorSpawnParameters();
+	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 	
-		MinionAIController->Possess(MinionAIPawn);
+	for (int i = 0; i < MinionsPerWave; i++)
+	{		
+		APawn* MinionAIPawn = World->SpawnActor<APawn>(PawnClass, SpawnLocation, FRotator(), SpawnParameters);
+		
+		AController* Controller = MinionAIPawn->GetController();
+		
+		if (Controller == nullptr)
+		{
+			return;
+		}
+		
+		AMinionAIController* MinionAIController = Cast<AMinionAIController>(Controller);
+		
+		if (MinionAIController == nullptr)
+		{
+			return;
+		}
+		
+		MinionAIController->PathWaypoints = Lane->Waypoints;
+		
+		MinionAIController->Initialize();
 	}
 }
 

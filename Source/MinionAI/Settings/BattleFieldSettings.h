@@ -15,10 +15,6 @@ class MINIONAI_API UBattleFieldSettings : public UDeveloperSettings
 	GENERATED_BODY()
 	
 public:
-	UPROPERTY(Config, EditDefaultsOnly, Category="Lane Parameters",BlueprintReadOnly)
-	int NumberOfLanes = 3;
-	
-	
 	UPROPERTY(Config, EditDefaultsOnly, Category="Wave Parameters",BlueprintReadOnly)
 	int NewWaveDelay = 15;
 	
@@ -27,9 +23,6 @@ public:
 	
 	UPROPERTY(Config, EditDefaultsOnly, Category="Wave Parameters",BlueprintReadOnly)
 	int MinionsPerWave = 6;
-	
-	UPROPERTY(Config, EditDefaultsOnly, Category="Minion Parameters",BlueprintReadOnly)
-	TSoftClassPtr<AAIController> MinionAIController;
 	
 	UPROPERTY(Config, EditDefaultsOnly, Category="Minion Parameters",BlueprintReadOnly)
 	TSoftClassPtr<APawn> MinionAIPawn;
