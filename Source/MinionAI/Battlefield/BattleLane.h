@@ -14,6 +14,6 @@ class MINIONAI_API ABattleLane : public AActor
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite) 
+	UPROPERTY(EditInstanceOnly, BlueprintReadWrite) 
 	TArray<AWaypoint*> Waypoints;
 };

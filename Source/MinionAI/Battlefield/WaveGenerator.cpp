@@ -1,30 +1,53 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+﻿#include "WaveGenerator.h"
+#include "MinionAI/Settings/BattleFieldSettings.h"
 
-
-#include "WaveGenerator.h"
-
-void UWaveGenerator::Initialize(ABattleLane* BattleLane)
+void UWaveGenerator::Initialize(FVector SpawnPoint, ABattleLane* BattleLane)
 {
 	Lane = BattleLane;
+	SpawnLocation = SpawnPoint;
+	
+	const UBattleFieldSettings* BattleFieldSettings = UBattleFieldSettings::GetConfig();
+	ControllerClass = BattleFieldSettings->MinionAIController.LoadSynchronous();
+	PawnClass = BattleFieldSettings->MinionAIPawn.LoadSynchronous();
+	
+	MinionsPerWave = BattleFieldSettings->MinionsPerWave;
 }
 
 void UWaveGenerator::StartGenerating()
 {
-	UWorld* World = GetWorld();
+	const UBattleFieldSettings* BattleFieldSettings = UBattleFieldSettings::GetConfig();
+	
+	UObject* Outer = GetOuter();
+	UWorld* World = Outer->GetWorld();
+	
+	if (World == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("UWaveGenerator::StartGenerating: World not found"));
+		return;
+	}
 	
 	World->GetTimerManager().SetTimer(
 		WaveHandle,
 		this,
 		&UWaveGenerator::GenerateNewLane,
-		1,
+		BattleFieldSettings->NewWaveDelay,
 		true,
-		0
-		); // TODO: settings
+		BattleFieldSettings->InitialWaveDelay
+		);
 }
 
 void UWaveGenerator::GenerateNewLane()
 {
-	// TODO
+	UWorld* World = GetWorld();
+	
+	for (int i = 0; i < MinionsPerWave; i++)
+	{
+		AAIController* MinionAIController = NewObject<AAIController>(this, ControllerClass);
+		
+		APawn* MinionAIPawn = World->SpawnActor<APawn>(PawnClass, SpawnLocation, FRotator(0,0,0));
+	
+		MinionAIController->Possess(MinionAIPawn);
+	}
 }
 
 void UWaveGenerator::StopGenerating()

@@ -15,10 +15,12 @@ class MINIONAI_API ABattleSide : public AActor
 	GENERATED_BODY()
 
 protected:
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
 	TArray<ABattleLane*> Lanes;
 	
 	UPROPERTY()
 	TArray<UWaveGenerator*> WaveGenerators;
+	
+	virtual void BeginPlay() override;
 
 };
