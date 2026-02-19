@@ -27,6 +27,15 @@ public:
 	UPROPERTY(Config, EditDefaultsOnly, Category="Minion Parameters",BlueprintReadOnly)
 	TSoftClassPtr<APawn> MinionAIPawn;
 	
+	UPROPERTY(Config, EditAnywhere, Category="Team Parameters", BlueprintReadOnly)
+	TSoftObjectPtr<UMaterialInstance> LightTeamMaterial;
+	
+	UPROPERTY(Config, EditAnywhere, Category="Team Parameters", BlueprintReadOnly)
+	TSoftObjectPtr<UMaterialInstance> DarkTeamMaterial;
+	
+	UPROPERTY(Config, EditAnywhere, Category="Team Parameters", BlueprintReadOnly)
+	TSoftObjectPtr<UMaterialInstance> UnknownTeamMaterial;
+	
 	
 	
 	static const UBattleFieldSettings* GetConfig();

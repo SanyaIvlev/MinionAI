@@ -1,13 +1,19 @@
 ﻿#include "WaveGenerator.h"
 
 #include "BattleLane.h"
+#include "MinionAI/AI/MinionAICharacter.h"
 #include "MinionAI/AI/MinionAIController.h"
+#include "MinionAI/AI/Waypoint.h"
 #include "MinionAI/Settings/BattleFieldSettings.h"
 
-void UWaveGenerator::Initialize(FVector SpawnPoint, ABattleLane* BattleLane)
+void UWaveGenerator::Initialize(ABattleLane* BattleLane, UMaterialInstance* TeamMaterial)
 {
 	Lane = BattleLane;
-	SpawnLocation = SpawnPoint;
+	
+	AWaypoint* StartingWaypoint = Lane->StartingWaypoint;
+	SpawnLocation = StartingWaypoint->GetActorLocation();
+	
+	TeamColor = TeamMaterial;
 	
 	const UBattleFieldSettings* BattleFieldSettings = UBattleFieldSettings::GetConfig();
 	PawnClass = BattleFieldSettings->MinionAIPawn.LoadSynchronous();
@@ -47,9 +53,12 @@ void UWaveGenerator::GenerateNewLane() const
 	
 	for (int i = 0; i < MinionsPerWave; i++)
 	{		
-		APawn* MinionAIPawn = World->SpawnActor<APawn>(PawnClass, SpawnLocation, FRotator(), SpawnParameters);
+		ACharacter* Character = World->SpawnActor<ACharacter>(PawnClass, SpawnLocation, FRotator(), SpawnParameters);
 		
-		AController* Controller = MinionAIPawn->GetController();
+		AMinionAICharacter* MinionAICharacter = Cast<AMinionAICharacter>(Character);
+		MinionAICharacter->SetPawnColor(TeamColor);
+		
+		AController* Controller = Character->GetController();
 		
 		if (Controller == nullptr)
 		{
@@ -64,7 +73,6 @@ void UWaveGenerator::GenerateNewLane() const
 		}
 		
 		MinionAIController->PathWaypoints = Lane->Waypoints;
-		
 		MinionAIController->Initialize();
 	}
 }

@@ -8,6 +8,8 @@ void ABattleSide::BeginPlay()
 {
 	const UBattleFieldSettings* BattleFieldSettings = UBattleFieldSettings::GetConfig();
 	
+	UMaterialInstance* TeamMaterial = GetSideMaterial(BattleFieldSettings);
+	
 	FVector SideLocation = GetActorLocation();
 	
 	for (ABattleLane* Lane : Lanes)
@@ -15,7 +17,29 @@ void ABattleSide::BeginPlay()
 		UWaveGenerator* WaveGenerator = NewObject<UWaveGenerator>(this);
 		WaveGenerators.Add(WaveGenerator);
 		
-		WaveGenerator->Initialize(SideLocation, Lane);
+		WaveGenerator->Initialize(Lane, TeamMaterial);
 		WaveGenerator->StartGenerating();
 	}
+}
+
+UMaterialInstance* ABattleSide::GetSideMaterial(const UBattleFieldSettings* Settings) const
+{
+	TSoftObjectPtr<UMaterialInstance> TeamMaterialSoftObject;
+	
+	switch (SideType)
+	{
+	case ESideType::None:
+		TeamMaterialSoftObject = Settings->UnknownTeamMaterial;
+		break;
+		
+	case ESideType::Light:
+		TeamMaterialSoftObject = Settings->LightTeamMaterial;
+		break;
+	
+	case ESideType::Dark:
+		TeamMaterialSoftObject = Settings->DarkTeamMaterial;
+		break;
+	}
+
+	return TeamMaterialSoftObject.LoadSynchronous();
 }

@@ -14,7 +14,7 @@ class MINIONAI_API UWaveGenerator : public UObject
 	GENERATED_BODY()
 	
 public:
-	void Initialize(FVector SpawnPoint, ABattleLane* BattleLane);
+	void Initialize(ABattleLane* BattleLane, UMaterialInstance* TeamColor);
 	
 	void StartGenerating();
 	
@@ -32,6 +32,9 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	int MinionsPerWave;
+	
+	UPROPERTY()
+	UMaterialInstance* TeamColor;
 	
 	void GenerateNewLane() const;
 	
