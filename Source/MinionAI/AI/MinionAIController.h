@@ -17,7 +17,7 @@ public:
 	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
 	UBehaviorTree* AIBehaviorTree;
 	
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TArray<AWaypoint*> PathWaypoints;
 	
 	void Initialize();
