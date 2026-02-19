@@ -7,6 +7,8 @@
 #include "Engine/DeveloperSettings.h"
 #include "BattleFieldSettings.generated.h"
 
+class AMinionAIController;
+class AMinionAICharacter;
 class AAIController;
 
 UCLASS(Config=Game, DefaultConfig, meta=(DisplayName="Battle Field Settings"))
@@ -25,7 +27,10 @@ public:
 	int MinionsPerWave = 6;
 	
 	UPROPERTY(Config, EditDefaultsOnly, Category="Minion Parameters",BlueprintReadOnly)
-	TSoftClassPtr<APawn> MinionAIPawn;
+	TSoftClassPtr<AMinionAICharacter> MinionAIPawn;
+	
+	UPROPERTY(Config, EditDefaultsOnly, Category="Minion Parameters",BlueprintReadOnly)
+	TSoftClassPtr<AMinionAIController> MinionAIController;
 	
 	UPROPERTY(Config, EditAnywhere, Category="Team Parameters", BlueprintReadOnly)
 	TSoftObjectPtr<UMaterialInstance> LightTeamMaterial;

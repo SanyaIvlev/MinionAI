@@ -16,6 +16,7 @@ void UWaveGenerator::Initialize(ABattleLane* BattleLane, ESideType SideType)
 	
 	const UBattleFieldSettings* BattleFieldSettings = UBattleFieldSettings::GetConfig();
 	PawnClass = BattleFieldSettings->MinionAIPawn.LoadSynchronous();
+	ControllerClass = BattleFieldSettings->MinionAIController.LoadSynchronous();
 	MinionsPerWave = BattleFieldSettings->MinionsPerWave;
 	
 	UMaterialInstance* TeamMaterial = GetSideMaterial(SideType, BattleFieldSettings);
@@ -56,28 +57,16 @@ void UWaveGenerator::GenerateNewLane() const
 	
 	for (int i = 0; i < MinionsPerWave; i++)
 	{		
-		ACharacter* Character = World->SpawnActor<AMinionAICharacter>(PawnClass, SpawnLocation, FRotator(), SpawnParameters);
+		AMinionAIController* Controller = World->SpawnActorDeferred<AMinionAIController>(ControllerClass, FTransform());
+		Controller->Initialize(TeamID, Lane->Waypoints);
 		
-		AMinionAICharacter* MinionAICharacter = Cast<AMinionAICharacter>(Character);
-		MinionAICharacter->SetPawnColor(TeamColor);
+		AMinionAICharacter* Character = World->SpawnActor<AMinionAICharacter>(PawnClass, SpawnLocation, FRotator(), SpawnParameters);
+		Character->SetTeamID(TeamID);
+		Character->SetPawnColor(TeamColor);
 		
+		Controller->Possess(Character);
 		
-		AController* Controller = Character->GetController();
-		
-		if (Controller == nullptr)
-		{
-			return;
-		}
-		
-		AMinionAIController* MinionAIController = Cast<AMinionAIController>(Controller);
-		
-		if (MinionAIController == nullptr)
-		{
-			return;
-		}
-		
-		MinionAIController->PathWaypoints = Lane->Waypoints;
-		MinionAIController->Initialize(TeamID);
+		Controller->FinishSpawning(FTransform());
 	}
 }
 

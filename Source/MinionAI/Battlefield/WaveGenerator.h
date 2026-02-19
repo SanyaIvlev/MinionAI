@@ -4,6 +4,8 @@
 #include "UObject/Object.h"
 #include "WaveGenerator.generated.h"
 
+class AMinionAIController;
+class AMinionAICharacter;
 enum class ESideType : uint8;
 class AAIController;
 class UBattleFieldSettings;
@@ -43,7 +45,8 @@ protected:
 	void GenerateNewLane() const;
 	
 private:
-	TSubclassOf<APawn> PawnClass;
+	TSubclassOf<AMinionAICharacter> PawnClass;
+	TSubclassOf<AMinionAIController> ControllerClass;
 	
 	
 	UMaterialInstance* GetSideMaterial(ESideType SideType, const UBattleFieldSettings* Settings) const;
