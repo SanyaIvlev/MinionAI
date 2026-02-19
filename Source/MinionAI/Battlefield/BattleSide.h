@@ -34,7 +34,5 @@ protected:
 	TArray<UWaveGenerator*> WaveGenerators;
 	
 	virtual void BeginPlay() override;
-private:
-	UMaterialInstance* GetSideMaterial(const UBattleFieldSettings* Settings) const;
 
 };

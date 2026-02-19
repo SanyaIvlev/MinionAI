@@ -20,5 +20,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TArray<AWaypoint*> PathWaypoints;
 	
-	void Initialize();
+	void Initialize(int ControllerTeamID);
+	
+	virtual FGenericTeamId GetGenericTeamId() const override;
+	
+private:
+	int TeamID;
 };

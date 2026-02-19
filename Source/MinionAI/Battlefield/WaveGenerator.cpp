@@ -1,24 +1,27 @@
 ﻿#include "WaveGenerator.h"
 
 #include "BattleLane.h"
+#include "BattleSide.h"
 #include "MinionAI/AI/MinionAICharacter.h"
 #include "MinionAI/AI/MinionAIController.h"
 #include "MinionAI/AI/Waypoint.h"
 #include "MinionAI/Settings/BattleFieldSettings.h"
 
-void UWaveGenerator::Initialize(ABattleLane* BattleLane, UMaterialInstance* TeamMaterial)
+void UWaveGenerator::Initialize(ABattleLane* BattleLane, ESideType SideType)
 {
 	Lane = BattleLane;
 	
 	AWaypoint* StartingWaypoint = Lane->StartingWaypoint;
 	SpawnLocation = StartingWaypoint->GetActorLocation();
 	
-	TeamColor = TeamMaterial;
-	
 	const UBattleFieldSettings* BattleFieldSettings = UBattleFieldSettings::GetConfig();
 	PawnClass = BattleFieldSettings->MinionAIPawn.LoadSynchronous();
-	
 	MinionsPerWave = BattleFieldSettings->MinionsPerWave;
+	
+	UMaterialInstance* TeamMaterial = GetSideMaterial(SideType, BattleFieldSettings);
+	TeamColor = TeamMaterial;
+	
+	TeamID = GetTeamID(SideType);
 }
 
 void UWaveGenerator::StartGenerating()
@@ -53,10 +56,11 @@ void UWaveGenerator::GenerateNewLane() const
 	
 	for (int i = 0; i < MinionsPerWave; i++)
 	{		
-		ACharacter* Character = World->SpawnActor<ACharacter>(PawnClass, SpawnLocation, FRotator(), SpawnParameters);
+		ACharacter* Character = World->SpawnActor<AMinionAICharacter>(PawnClass, SpawnLocation, FRotator(), SpawnParameters);
 		
 		AMinionAICharacter* MinionAICharacter = Cast<AMinionAICharacter>(Character);
 		MinionAICharacter->SetPawnColor(TeamColor);
+		
 		
 		AController* Controller = Character->GetController();
 		
@@ -73,7 +77,7 @@ void UWaveGenerator::GenerateNewLane() const
 		}
 		
 		MinionAIController->PathWaypoints = Lane->Waypoints;
-		MinionAIController->Initialize();
+		MinionAIController->Initialize(TeamID);
 	}
 }
 
@@ -82,4 +86,44 @@ void UWaveGenerator::StopGenerating()
 	UWorld* World = GetWorld();
 	
 	World->GetTimerManager().ClearTimer(WaveHandle);
+}
+
+
+UMaterialInstance* UWaveGenerator::GetSideMaterial(ESideType SideType, const UBattleFieldSettings* Settings) const
+{
+	TSoftObjectPtr<UMaterialInstance> TeamMaterialSoftObject;
+	
+	switch (SideType)
+	{
+		case ESideType::None:
+			TeamMaterialSoftObject = Settings->UnknownTeamMaterial;
+			break;
+			
+		case ESideType::Light:
+			TeamMaterialSoftObject = Settings->LightTeamMaterial;
+			break;
+		
+		case ESideType::Dark:
+			TeamMaterialSoftObject = Settings->DarkTeamMaterial;
+			break;
+	}
+
+	return TeamMaterialSoftObject.LoadSynchronous();
+}
+
+int UWaveGenerator::GetTeamID(ESideType SideType) const
+{
+	switch (SideType)
+	{
+		case ESideType::None:
+			return 0;
+		
+		case ESideType::Light:
+			return 1;
+		
+		case ESideType::Dark:
+		    return 2;
+	}
+	
+	return 0;
 }

@@ -4,6 +4,7 @@
 #include "UObject/Object.h"
 #include "WaveGenerator.generated.h"
 
+enum class ESideType : uint8;
 class AAIController;
 class UBattleFieldSettings;
 class ABattleLane;
@@ -14,7 +15,7 @@ class MINIONAI_API UWaveGenerator : public UObject
 	GENERATED_BODY()
 	
 public:
-	void Initialize(ABattleLane* BattleLane, UMaterialInstance* TeamColor);
+	void Initialize(ABattleLane* BattleLane, ESideType SideType);
 	
 	void StartGenerating();
 	
@@ -36,8 +37,15 @@ protected:
 	UPROPERTY()
 	UMaterialInstance* TeamColor;
 	
+	UPROPERTY(BlueprintReadOnly)
+	int TeamID;
+	
 	void GenerateNewLane() const;
 	
 private:
 	TSubclassOf<APawn> PawnClass;
+	
+	
+	UMaterialInstance* GetSideMaterial(ESideType SideType, const UBattleFieldSettings* Settings) const;
+	int GetTeamID(ESideType SideType) const;
 };
