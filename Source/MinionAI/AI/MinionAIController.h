@@ -13,10 +13,7 @@ class MINIONAI_API AMinionAIController : public AAIController
 {
 	GENERATED_BODY()
 
-public:
-	UPROPERTY(EditInstanceOnly, BlueprintReadWrite)
-	UBehaviorTree* AIBehaviorTree;
-	
+public:	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TArray<AWaypoint*> PathWaypoints;
 	
