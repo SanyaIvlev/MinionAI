@@ -22,7 +22,7 @@ void UHealthComponent::DealDamage(float DamageAmount)
 	
 	OnHealthChanged.Broadcast(Health);
 	
-	if (Health < 0)
+	if (Health <= 0)
 	{
 		Die();
 	}
