@@ -15,6 +15,7 @@ void UWaveGenerator::Initialize(ABattleLane* BattleLane, ESideType SideType)
 	SpawnLocation = StartingWaypoint->GetActorLocation();
 	
 	const UBattleFieldSettings* BattleFieldSettings = UBattleFieldSettings::GetConfig();
+	
 	PawnClass = BattleFieldSettings->MinionAIPawn.LoadSynchronous();
 	ControllerClass = BattleFieldSettings->MinionAIController.LoadSynchronous();
 	MinionsPerWave = BattleFieldSettings->MinionsPerWave;

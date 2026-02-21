@@ -1,9 +1,6 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
-#include "AIController.h"
 #include "Engine/DeveloperSettings.h"
 #include "BattleFieldSettings.generated.h"
 
